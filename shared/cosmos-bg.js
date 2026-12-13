@@ -105,6 +105,17 @@
     }
   }
 
+  // 頁面上不透明、會整個蓋住畫面的區塊加上 .cx-sky-cover（例如釘住的全幅舞台、米色內容區）：
+  // 蓋滿整個視窗時星空看不到，就先不畫，把主執行緒讓給捲動與前景動畫（手機上差很多）
+  var covers = document.getElementsByClassName('cx-sky-cover');
+  function covered() {
+    for (var i = 0; i < covers.length; i++) {
+      var r = covers[i].getBoundingClientRect();
+      if (r.top <= 0 && r.bottom >= H && r.left <= 0 && r.right >= W) return true;
+    }
+    return false;
+  }
+
   function loop(now) {
     var dt = Math.min((now - last) / 1000, 0.05);
     last = now;
@@ -115,7 +126,7 @@
     vel += (v - vel) * 0.18;
     mx += (tmx - mx) * 0.05;
     my += (tmy - my) * 0.05;
-    draw();
+    if (!covered()) draw();
     if (cursor) {
       gx += (gtx - gx) * 0.12;
       gy += (gty - gy) * 0.12;

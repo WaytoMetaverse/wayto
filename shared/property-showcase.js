@@ -91,32 +91,35 @@
       if (performance.now() >= busyUntil) jump(at + dir);
     });
 
-    // 手機：一次滑動 = 一站。手指一開始往上下滑就接手（頁面不跟著捲），放開時滑超過 40px 才換站；
-    // 左右滑（例如周邊地點按鈕列）、單純點按，或在第一站往回、最後一站往下滑，照常交給瀏覽器
-    var ty = 0, tx = 0, tMode = -1; // 0 還沒判斷、1 接手、-1 放行
-    window.addEventListener('touchstart', function (e) {
+    // 手機：一次滑動 = 一站。手指一開始往上下滑就接手（頁面不跟著捲），滑超過 40px 當下就換站，不用等放開；
+    // 轉場還沒播完也接受下一次滑動（從目前畫面接著走，不會跳），快速連滑不會被吃掉。
+    // 左右滑（例如周邊地點按鈕列）、單純點按，或在第一站往回、最後一站往下滑，照常交給瀏覽器。
+    // 監聽掛在區塊本身而不是 window：頁面其他地方的捲動不必等主執行緒，維持流暢
+    var ty = 0, tx = 0, tMode = -1, fired = false; // tMode：0 還沒判斷、1 接手、-1 放行
+    root.addEventListener('touchstart', function (e) {
       tMode = e.touches.length === 1 ? 0 : -1;
+      fired = false;
       ty = e.touches[0].clientY; tx = e.touches[0].clientX;
     }, { passive: true });
-    window.addEventListener('touchmove', function (e) {
+    root.addEventListener('touchmove', function (e) {
       if (tMode < 0) return;
+      var dy = ty - e.touches[0].clientY, dx = tx - e.touches[0].clientX;
       if (tMode === 0) {
-        var dy = ty - e.touches[0].clientY, dx = tx - e.touches[0].clientX;
         if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return;
         var dir = dy > 0 ? 1 : -1;
         var free = at + dir < 0 || at + dir > S - 1;
-        tMode = (Math.abs(dy) > Math.abs(dx) && pinned() && (!free || performance.now() < busyUntil)) ? 1 : -1;
+        tMode = (Math.abs(dy) > Math.abs(dx) && pinned() && !free) ? 1 : -1;
         if (tMode < 0) return;
       }
       if (e.cancelable) e.preventDefault();
+      if (!fired && Math.abs(dy) > 40) {
+        fired = true;
+        var d = dy > 0 ? 1 : -1;
+        if (at + d >= 0 && at + d <= S - 1) jump(at + d);
+      }
     }, { passive: false });
-    window.addEventListener('touchend', function (e) {
-      if (tMode !== 1) { tMode = -1; return; }
-      tMode = -1;
-      var dy = ty - e.changedTouches[0].clientY, dir = dy > 0 ? 1 : -1;
-      if (Math.abs(dy) > 40 && performance.now() >= busyUntil && at + dir >= 0 && at + dir <= S - 1) jump(at + dir);
-    });
-    window.addEventListener('touchcancel', function () { tMode = -1; });
+    root.addEventListener('touchend', function () { tMode = -1; });
+    root.addEventListener('touchcancel', function () { tMode = -1; });
 
     function onScroll() {
       var r = root.getBoundingClientRect();
@@ -313,8 +316,8 @@
     dock.setAttribute('aria-hidden', 'true');
     stage.appendChild(dock);
 
-    var slots = SCENES.map(function () { return { img: null, video: null, tex: null, live: false, w: 0, h: 0, fx: .5, fy: .5, z: 1 }; });
-    var W = 0, H = 0, queued = false, visible = true;
+    var slots = SCENES.map(function () { return { img: null, video: null, tex: null, live: false, w: 0, h: 0, fx: .5, fy: .5, z: 1, vf: 0, up: -1, rvfc: false }; });
+    var W = 0, H = 0, queued = false, visible = true, dirty = true;
 
     // 直式螢幕（手機直拿）改用另外為直式構圖的影片與首格（<id>-p），不再從橫式影片中間裁一條
     var vert = portrait.matches;
@@ -365,8 +368,14 @@
       v.setAttribute('playsinline', '');
       v.preload = 'auto';
       v.addEventListener('playing', function () {
-        s.live = true; s.w = v.videoWidth; s.h = v.videoHeight; request();
+        s.live = true; s.w = v.videoWidth; s.h = v.videoHeight; s.up = -1; request();
       });
+      // 影片真的出了新的一格才重新上傳貼圖（影片 24–30 格／秒，畫面 60–120 Hz，不必每格都傳）
+      if (v.requestVideoFrameCallback) {
+        s.rvfc = true;
+        var onFrame = function () { s.vf++; v.requestVideoFrameCallback(onFrame); };
+        v.requestVideoFrameCallback(onFrame);
+      }
       v.src = vsrc(src(i));
       dock.appendChild(v);
       s.video = v;
@@ -396,8 +405,8 @@
       img.src = psrc(id);
     }
 
-    function playback(k, p) { // 只播放正在看的那一幕（轉場時連同下一幕）
-      var busy = false;
+    function playback(k, p) { // 只播放正在看的那一幕（轉場時連同下一幕）；回傳 0 沒在播、1 在播、2 這格有新畫面
+      var busy = 0;
       for (var i = 0; i < N; i++) {
         var on = visible && (i === k || (i === k + 1 && p > 0));
         if (on) { video(i); if (i + 1 < N) video(i + 1); }
@@ -407,9 +416,15 @@
           var pr = v.play();
           if (pr && pr.catch) pr.catch(function () {});
         } else if (!on && !v.paused) v.pause();
-        if (on && !v.paused && slots[i].live) {
-          if (v.readyState >= 2) slots[i].tex = renderer.upload(v, slots[i].tex);
-          busy = true;
+        var s = slots[i];
+        if (on && !v.paused && s.live) {
+          busy = Math.max(busy, 1);
+          var mark = s.rvfc ? s.vf : v.currentTime;
+          if (v.readyState >= 2 && mark !== s.up) {
+            s.up = mark;
+            s.tex = renderer.upload(v, s.tex);
+            busy = 2;
+          }
         }
       }
       return busy;
@@ -419,10 +434,10 @@
       new IntersectionObserver(function (es) { visible = es[0].isIntersecting; request(); }).observe(root);
     }
 
-    function resize() {
-      W = Math.round(stage.clientWidth * dprCap);
-      H = Math.round(stage.clientHeight * dprCap);
-      canvas.width = W; canvas.height = H;
+    function resize() { // 手機網址列伸縮也會觸發 resize；尺寸沒變就不重配畫布
+      var w = Math.round(stage.clientWidth * dprCap), h = Math.round(stage.clientHeight * dprCap);
+      if (w === W && h === H) return;
+      W = canvas.width = w; H = canvas.height = h;
       request();
     }
 
@@ -437,10 +452,12 @@
       return dur;
     }
 
+    var lastIntro = -1, lastMobile = null;
     function render() {
       queued = false;
       var now = performance.now();
-      if (uCur !== uTo) {
+      var moved = uCur !== uTo;
+      if (moved) {
         var q = dur ? clamp((now - t0) / dur, 0, 1) : 1;
         uCur = q >= 1 ? uTo : uFrom + (uTo - uFrom) * (.5 - .5 * Math.cos(Math.PI * q));
       }
@@ -450,17 +467,22 @@
       var k = Math.min(Math.floor(v + 1e-6), N - 1);
       var p = k < N - 1 ? clamp(v - k, 0, 1) : 0;
 
-      // 小窗 → 全幅
+      // 小窗 → 全幅（數值沒變就不寫 CSS 變數，免得每格都重算樣式）
       var mobile = window.innerWidth <= 720;
-      var pl = (mobile ? 9 : 30) * (1 - intro), pt = (mobile ? 26 : 24) * (1 - intro);
-      stage.style.setProperty('--pl', pl.toFixed(3) + '%');
-      stage.style.setProperty('--pt', pt.toFixed(3) + '%');
-      stage.style.setProperty('--pr', (22 * (1 - intro)).toFixed(2) + 'px');
-      stage.style.setProperty('--edge', (1 - intro).toFixed(3));
-      stage.style.setProperty('--intro-o', (1 - clamp((intro - .12) / .45, 0, 1)).toFixed(3));
-      stage.style.setProperty('--intro-y', (-70 * intro).toFixed(1) + 'px');
-      stage.style.setProperty('--intro-s', (1 + .05 * intro).toFixed(4));
-      stage.style.setProperty('--shade', clamp((intro - .6) / .4, 0, 1).toFixed(3));
+      if (intro !== lastIntro || mobile !== lastMobile) {
+        lastIntro = intro; lastMobile = mobile;
+        // 小窗完全推開後，背後的星空整個被蓋住，通知星空背景先不用畫
+        stage.classList.toggle('cx-sky-cover', intro >= 1);
+        var pl = (mobile ? 9 : 30) * (1 - intro), pt = (mobile ? 26 : 24) * (1 - intro);
+        stage.style.setProperty('--pl', pl.toFixed(3) + '%');
+        stage.style.setProperty('--pt', pt.toFixed(3) + '%');
+        stage.style.setProperty('--pr', (22 * (1 - intro)).toFixed(2) + 'px');
+        stage.style.setProperty('--edge', (1 - intro).toFixed(3));
+        stage.style.setProperty('--intro-o', (1 - clamp((intro - .12) / .45, 0, 1)).toFixed(3));
+        stage.style.setProperty('--intro-y', (-70 * intro).toFixed(1) + 'px');
+        stage.style.setProperty('--intro-s', (1 + .05 * intro).toFixed(4));
+        stage.style.setProperty('--shade', clamp((intro - .6) / .4, 0, 1).toFixed(3));
+      }
 
       // 直式素材本身就構好圖，置中即可；橫式素材在直式螢幕上才需要 focus 取景偏移
       var fv = portrait.matches ? 1 : 0, kb = Math.min(k + 1, N - 1);
@@ -475,16 +497,19 @@
       for (var i = 0; i < N; i++) if (i !== k && i !== kb) slots[i].since = null;
       var moving = drift(k, now, true);
       if (kb !== k) drift(kb, now, false);
-      var playing = playback(k, p) || moving;
+      var pb = playback(k, p);
+      var playing = pb > 0 || moving;
       var type = reduce ? 0 : SCENES[k].type;
       var fq = fade.i === k && p === 0 && u >= INTRO ? (now - fade.t0) / FADE_MS : 1;
       if (fq < 1 && !reduce) { // 正在切換周邊地點
         fade.z = 1;
         renderer.draw(W, H, fade, a, fq, 3, 41.3);
       } else {
-        renderer.draw(W, H, a, b, p, type, k * 13.7 + 3.1);
         fq = 1;
+        // 畫面沒有任何變化（影片還沒出新的一格、沒在轉場）就不重畫
+        if (dirty || moved || pb === 2 || moving) renderer.draw(W, H, a, b, p, type, k * 13.7 + 3.1);
       }
+      dirty = false;
 
       var cap = u < INTRO * .92 ? -1 : (p < .5 ? k : Math.min(k + 1, N - 1));
       if (cap !== lastCap) {
@@ -492,9 +517,10 @@
         ticks.forEach(function (t, i) { t.classList.toggle('on', i === cap); });
         lastCap = cap;
       }
-      if (uCur !== uTo || playing || fq < 1) request();
+      if (uCur !== uTo || playing || fq < 1) loop();
     }
-    function request() { if (!queued) { queued = true; requestAnimationFrame(render); } }
+    function loop() { if (!queued) { queued = true; requestAnimationFrame(render); } }
+    function request() { dirty = true; loop(); } // 外部變動（貼圖、尺寸、可見度）：下一格一定重畫
 
     /* 成圖幕的運鏡：橫式畫面一邊慢慢推近、一邊微微橫移；直式畫面只看得到成圖的一段，就從房間一側橫移到另一側。
        正在看的那一幕從抵達時開始計時；轉場中的下一幕停在起點，抵達後接著走，所以不會跳 */
@@ -564,9 +590,11 @@
       var i = order[next++];
       var img = new Image();
       img.decoding = 'async';
-      img.onload = function () { frames[i] = img; onLoad(i); pump(); };
-      img.onerror = pump;
+      function done() { frames[i] = img; onLoad(i); pump(); }
       img.src = path + ('00' + i).slice(-3) + '.webp' + REV;
+      // 先在背景解碼好再交出去：不然第一次畫到這張時會卡在主執行緒解碼（手機上走樣品屋會一頓一頓）
+      if (img.decode) img.decode().then(done, function () { if (img.naturalWidth) done(); else pump(); });
+      else { img.onload = done; img.onerror = pump; }
     }
     function start() {
       if (started) return;
@@ -651,8 +679,9 @@
     }
 
     function resize() {
-      W = canvas.width = Math.round(canvas.clientWidth * dprCap);
-      H = canvas.height = Math.round(canvas.clientHeight * dprCap);
+      var w = Math.round(canvas.clientWidth * dprCap), h = Math.round(canvas.clientHeight * dprCap);
+      if (w === W && h === H) return;
+      W = canvas.width = w; H = canvas.height = h;
       paint();
     }
 
@@ -704,8 +733,9 @@
     }
     function request() { if (!running) { running = true; requestAnimationFrame(tick); } }
     function resize() {
-      W = canvas.width = Math.round(canvas.clientWidth * dprCap);
-      H = canvas.height = Math.round(canvas.clientHeight * dprCap);
+      var w = Math.round(canvas.clientWidth * dprCap), h = Math.round(canvas.clientHeight * dprCap);
+      if (w === W && h === H) return;
+      W = canvas.width = w; H = canvas.height = h;
       if (pos >= 0) paint();
       request();
     }
@@ -736,6 +766,10 @@
   }
 
   document.documentElement.classList.remove('ps-nojs');
+  // 不透明的全幅舞台與米色內容區：蓋滿畫面時背景星空暫停（見 cosmos-bg.js）
+  [].forEach.call(document.querySelectorAll('.ps-scrub-stage, .ps-story, .ps-kit'), function (el) {
+    el.classList.add('cx-sky-cover');
+  });
   var theatre = document.querySelector('.ps-theatre');
   if (theatre) initTheatre(theatre);
   var unit = document.querySelector('.ps-unit');

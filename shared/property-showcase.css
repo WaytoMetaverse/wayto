@@ -323,6 +323,10 @@ body.ps-page.wayto-has-shared-nav { padding-top: 0; }
   .ps-cap-text { left: var(--gutter); right: var(--gutter); top: calc(var(--nav-h) + 52px); bottom: auto; width: auto; padding: 14px 16px 12px; }
   .ps-shade { background: radial-gradient(ellipse 85% 26% at 18% 100%, rgba(11, 10, 9, .5), rgba(11, 10, 9, 0) 74%); }
   .ps-cap .ps-cap-meta { padding: 6px 12px; left: var(--gutter); font-size: 11px; }
+  /* 手機上不用霧面模糊：底下是每格都在變的影片，模糊得跟著每格重算，很吃效能；改用深一點的底板 */
+  .ps-cap-text, .ps-cap .ps-cap-meta { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ps-cap-text { background: rgba(11, 10, 9, .64); }
+  .ps-cap .ps-cap-meta { background: rgba(11, 10, 9, .56); }
   .ps-cap-line { font-size: 20px; }
   .ps-cap-note { font-size: 14px; }
   .ps-cap-word { font-size: clamp(76px, 24vw, 120px); bottom: 34px; }
