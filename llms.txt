@@ -10,12 +10,21 @@
 - Language: zh-TW
 - Office location: 404 台中市北區三民路三段 313 號 4F-1
 - Service area: Taiwan-wide.
+- 3D experience: 10+ years of photorealistic 3D modeling and rendering.
 - Phone: 04-2372-0718
 - Email: wayto.metaverse@gmail.com
 - Tax ID: 94051810
 - Facebook: https://www.facebook.com/profile.php?id=100054769899845
 - Instagram: https://www.instagram.com/wayto.metaverse/
 - YouTube: https://youtube.com/channel/UCSn7esEijioBqQBJ1SjacCg
+
+## Reference prices (indicative; the formal quotation governs)
+
+- Interior 3D renderings: NT$4,000 per open space (living room, dining room, kitchen), NT$3,000 per private space (bedroom, study, bathroom, walk-in closet), +NT$500 per extra view per space, NT$1,000 per 360° panorama point. A 2-bedroom/1-living-room preset (living room, dining room, master bedroom, 2 panorama points) is about NT$13,000. First draft in about 3–5 working days for residential projects; 2 minor revisions included, NT$500 per revision from the third. Calculator: https://wayto.com.tw/solutions-design-proposal.html#estimate
+- Custom web-based systems: about NT$50,000–100,000 per project.
+- Virtual exhibition halls (3D interactive): about NT$200,000–500,000 per project.
+- ProjEase (engineering project management SaaS): NT$3,600 per month, all features, no per-user pricing.
+- SpaceEase (self-service space rental SaaS): from brand account setup to the first live booking in as little as one week.
 
 ## Best starting points
 

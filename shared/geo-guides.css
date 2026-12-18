@@ -387,6 +387,86 @@ a {
   color: var(--guide-muted);
 }
 
+.guide-table--gap {
+  margin-top: 16px;
+}
+
+/* 比較表：真正的 <table>，AI 與搜尋引擎抓得到欄位；窄螢幕可以橫向捲動 */
+.guide-compare-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 18px;
+  background: var(--guide-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.guide-compare-wrap:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 2px;
+}
+
+.guide-compare {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.guide-compare th,
+.guide-compare td {
+  padding: 16px 20px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--guide-line);
+}
+
+.guide-compare thead th {
+  color: var(--c);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+.guide-compare tbody th {
+  color: #fff;
+  font-weight: 700;
+}
+
+.guide-compare td {
+  color: var(--guide-muted);
+}
+
+.guide-compare tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+@media (max-width: 720px) {
+  .guide-compare {
+    font-size: 14px;
+  }
+
+  /* 手機：欄位不要被擠成一字一行，寧可整張表橫向捲動 */
+  .guide-compare th,
+  .guide-compare td {
+    min-width: 9em;
+    padding: 14px 16px;
+  }
+}
+
+.guide-note {
+  margin: 14px 4px 0;
+  font-size: 13.5px;
+  color: var(--guide-muted);
+  line-height: 1.8;
+}
+
+.guide-note a {
+  color: var(--c);
+}
+
 /* FAQ */
 .faq-list {
   display: grid;

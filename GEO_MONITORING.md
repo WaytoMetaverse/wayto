@@ -1,6 +1,6 @@
 # GEO 監測表
 
-更新日期：2026-10-31
+更新日期：2026-12-18
 
 這份文件用來追蹤 Wayto 在生成式搜尋中的可見度。建議每月執行一次，並記錄 AI 是否提到 Wayto、引用哪個頁面、競品是誰、回答是否準確。
 
@@ -69,6 +69,41 @@
   - 上線後送 IndexNow（`python scripts/indexnow.py`），並在 Bing Webmaster Tools 驗證網站。
   - 在 PRO360 等 AI 會引用的台灣平台建立公司／服務頁，連回官網。
   - 社團、空間租借、沉浸式建案網站這幾題目前沒有台灣答案，優先寫第二批指南頁。
+
+### 2026-12-18（第二次）
+
+- 測試平台：
+  - 網路搜尋（美國索引，和上次同一種）：25 題全跑，外加品牌詞與產品名。
+  - Bing 台灣：品牌詞、產品名、指南頁標題。
+  - Google 台灣：`site:` 與 2 題問句；查到第 4 頁時被要求登入，停在這裡。
+  - ChatGPT、Perplexity、Gemini、Google AI 模式都要登入或驗證，仍待人工測。
+- 本月 Wayto 出現次數：
+  - 網路搜尋 0 / 27：25 題加上品牌詞「維次元宇宙科技 Wayto」和網域都沒出現；搜 SpaceEase、RenderEase 也找不到我們的頁面。
+  - 問句型題目（不含品牌名）：Bing 和 Google 實測的幾題也都沒出現。
+- 收錄狀況：
+  - Google：`site:wayto.com.tw` 大約 30 頁，包含 interactive-exhibition、ai-search-guide、case-study-bocchi 等指南與案例頁。
+  - Bing：搜品牌詞「維次元宇宙科技」，官網排第 1、about 排第 5；搜「SpaceEase 空間自營系統」，spaceease.html 排第 1；搜「3D 渲染報價怎麼算 Wayto」，官網佔前 2 名。
+  - 注意：Bing 的 `site:` 指令查不到任何頁面，但不代表沒收錄；要用品牌詞或頁面標題測。
+- 最常被引用頁面：無（還沒有任何題目被 AI 引用）。
+- 競品 / 其他來源：
+  - 3D 繪圖、渲染：PRO360（業者頁與價格頁）、Clutch、TheManifest、uptogo 的渲染收費文。
+  - 系統開發：PRO360、Clutch，以及藍圖思維 actgsys.com 的〈客製化系統開發費用 2026〉〈軟體外包公司怎麼選 2026〉。這兩篇被直接引用，因為寫了具體數字：人天 NT$4,600–9,200，單一流程 5–15 萬、全流程 20–50 萬。
+  - 建案 3D：六米數位、HOMEE AI、愛實境 iStaging，加上國外案例。
+  - 建材展示：辰熙磁磚 AI 試磚、ROOMVO（大直 Fashion Gallery）。
+  - 社團報到：posu 的「社團專用快速活動報到系統」新聞稿。
+  - 空間租借：HKPC Smart Booking、Spaces Go。
+- AI 誤解或漏掉的資訊：
+  - Bing 搜品牌詞時，104 有一家「維次三維繪圖有限公司」，asianmaterials 的公司頁標題寫「君屋3D繪圖」，容易和本公司混淆。
+  - 第三方公司頁（findcompany、twincn、solerecord、lawplayer）都有收錄，但只有工商資料。
+- 判讀：
+  - Google、Bing 都已收錄，品牌詞與產品名也搜得到官網，所以問題已經不在收錄。
+  - 但問句型題目都被 PRO360 這類平台和「寫了具體數字的指南文」拿走。我們的指南頁偏原則說明，AI 沒有理由引用。
+  - 社團報到、空間租借這兩題已經出現台灣競品新聞稿，比 10 月更擁擠。
+- 下月要做：
+  - 指南頁補具體數字與範圍，例如交期、流程天數、案例成效、比較表。報價區間要不要寫，由使用者決定。
+  - 在 PRO360 建公司頁與服務頁；更新 asianmaterials 公司頁，連回官網。
+  - 產品新聞稿（SpaceEase、RotaractClub、RenderEase），投到會被 AI 引用的台灣新聞平台。
+  - 人工在 ChatGPT、Perplexity、Gemini、Google AI 模式跑同一份題庫，補齊本月紀錄。
 
 ## 每月紀錄格式
 
