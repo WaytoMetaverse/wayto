@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;800;900&family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/layout.css?v=cta-uniform-20260624">
 <link rel="stylesheet" href="shared/cosmos.css?v=cosmos-20261104">
-<link rel="stylesheet" href="shared/cosmos-page.css?v=cosmos-20261031d">
+<link rel="stylesheet" href="shared/cosmos-page.css?v=cosmos-20261218">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ProjEase","alternateName":"工程專案管理系統","description":"整合報價、案件、出工、成本與請款的工程專案管理 SaaS。","applicationCategory":"BusinessApplication","operatingSystem":"Web, iOS, Android","url":"https://wayto.com.tw/projease.html","image":"https://wayto.com.tw/uploads/projease/logo.png","offers":{"@type":"Offer","price":"3600","priceCurrency":"TWD","priceSpecification":{"@type":"UnitPriceSpecification","price":"3600","priceCurrency":"TWD","billingDuration":"P1M"}},"publisher":{"@type":"Organization","name":"Wayto Metaverse Technology Co., Ltd.","url":"https://wayto.com.tw"}}</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -283,6 +283,7 @@ img{max-width:100%;display:block}
   gtag('config', 'G-F1SWCVSH9F');
 </script>
 <script src="shared/track.js?v=track-20261102" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://wayto.com.tw/projease.html#faq","url":"https://wayto.com.tw/projease.html","inLanguage":"zh-TW","dateModified":"2026-12-18","mainEntity":[{"@type":"Question","name":"ProjEase 是什麼？","acceptedAnswer":{"@type":"Answer","text":"ProjEase 是工程專案管理系統，把工程團隊的報價、案件、出工、成本與請款整合在同一套系統：日常作業用手機完成，主管在儀表板即時看到每個案件的財務健康狀態。"}},{"@type":"Question","name":"哪些工程團隊適合用 ProjEase？","acceptedAnswer":{"@type":"Answer","text":"以案件為單位、有出工與成本的工程模式都能套用，例如室內裝修、營造、水電、設備、空調、機電、系統櫃與木工、弱電監控、招牌廣告工程等；標準方案適合 3–30 人的工程團隊。"}},{"@type":"Question","name":"ProjEase 怎麼收費？","acceptedAnswer":{"@type":"Answer","text":"Standard 標準方案每月 NT$3,600，單一公司帳號、6 大核心模組全部開放，沒有功能分級、沒有人數加價，持續迭代也不另收升級費。"}},{"@type":"Question","name":"「案件健康程度」是怎麼判斷的？","acceptedAnswer":{"@type":"Answer","text":"系統把每個案件的收入、支出與利潤自動彙整成健康狀態：利潤率偏低、應收款延遲或出工工時異常會標示需要關注；成本超標或尾款逾期會亮紅燈，列在儀表板最上方。"}},{"@type":"Question","name":"現場出工和代墊金怎麼算進成本？","acceptedAnswer":{"@type":"Answer","text":"工班在系統記錄出工時間與代墊金，主管審核後才入帳，人工成本自動歸屬到對應案件，不用再從 LINE 群和 Excel 重新整合。"}},{"@type":"Question","name":"可以在工地現場用手機報價嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。套用工項範本、輸入金額就能即時傳給客戶，也能輸出 PDF 報價單；系統保留完整版本紀錄，事後查閱、比對都方便。"}}]}</script>
 </head>
 <body class="wayto-has-shared-nav cosmos cosmos-page" data-universe="design" data-nav-current="products">
 
@@ -546,6 +547,24 @@ img{max-width:100%;display:block}
 </section>
 
 <!-- CTA -->
+<!-- 常見問題：文字要和 <head> 的 FAQPage JSON-LD 逐字一致 -->
+<section class="cx-faq" id="faq" aria-labelledby="cxFaqTitle">
+  <div class="cx-faq-head">
+    <div class="cx-faq-tag">FAQ</div>
+    <h2 id="cxFaqTitle">ProjEase 常見問題</h2>
+    <p>報價、出工、成本與請款怎麼在同一套系統裡完成。</p>
+    <p class="cx-updated">最後更新：<time datetime="2026-12-18">2026 年 12 月 18 日</time></p>
+  </div>
+  <div class="cx-faq-list">
+      <details><summary><i>01</i>ProjEase 是什麼？</summary><p>ProjEase 是工程專案管理系統，把工程團隊的報價、案件、出工、成本與請款整合在同一套系統：日常作業用手機完成，主管在儀表板即時看到每個案件的財務健康狀態。</p></details>
+      <details><summary><i>02</i>哪些工程團隊適合用 ProjEase？</summary><p>以案件為單位、有出工與成本的工程模式都能套用，例如室內裝修、營造、水電、設備、空調、機電、系統櫃與木工、弱電監控、招牌廣告工程等；標準方案適合 3–30 人的工程團隊。</p></details>
+      <details><summary><i>03</i>ProjEase 怎麼收費？</summary><p>Standard 標準方案每月 NT$3,600，單一公司帳號、6 大核心模組全部開放，沒有功能分級、沒有人數加價，持續迭代也不另收升級費。</p></details>
+      <details><summary><i>04</i>「案件健康程度」是怎麼判斷的？</summary><p>系統把每個案件的收入、支出與利潤自動彙整成健康狀態：利潤率偏低、應收款延遲或出工工時異常會標示需要關注；成本超標或尾款逾期會亮紅燈，列在儀表板最上方。</p></details>
+      <details><summary><i>05</i>現場出工和代墊金怎麼算進成本？</summary><p>工班在系統記錄出工時間與代墊金，主管審核後才入帳，人工成本自動歸屬到對應案件，不用再從 LINE 群和 Excel 重新整合。</p></details>
+      <details><summary><i>06</i>可以在工地現場用手機報價嗎？</summary><p>可以。套用工項範本、輸入金額就能即時傳給客戶，也能輸出 PDF 報價單；系統保留完整版本紀錄，事後查閱、比對都方便。</p></details>
+  </div>
+</section>
+
 <section class="pe-cta" id="contact">
   <div class="pe-cta-inner">
     <div>

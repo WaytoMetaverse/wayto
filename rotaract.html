@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;800;900&family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/layout.css?v=cta-uniform-20260624">
 <link rel="stylesheet" href="shared/cosmos.css?v=cosmos-20261104">
-<link rel="stylesheet" href="shared/cosmos-page.css?v=cosmos-20261031d">
+<link rel="stylesheet" href="shared/cosmos-page.css?v=cosmos-20261218">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RotaractClub","alternateName":"社團管理系統","description":"為扶青社打造、適用各類定期聚會社團的一站式管理平台。整合活動報名、攜伴、簽到、餐點、財務、數位名片與 LINE 通知。","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://wayto.com.tw/rotaract.html","image":"https://wayto.com.tw/uploads/rotaract/og-image.jpg","publisher":{"@type":"Organization","name":"Wayto Metaverse Technology Co., Ltd.","url":"https://wayto.com.tw"}}</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -280,6 +280,7 @@ section.rc-cta{padding-top:100px;padding-bottom:100px}
   gtag('config', 'G-F1SWCVSH9F');
 </script>
 <script src="shared/track.js?v=track-20261102" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://wayto.com.tw/rotaract.html#faq","url":"https://wayto.com.tw/rotaract.html","inLanguage":"zh-TW","dateModified":"2026-12-18","mainEntity":[{"@type":"Question","name":"RotaractClub 社團管理系統是什麼？","acceptedAnswer":{"@type":"Answer","text":"這是一站式社團管理系統，從一個扶青社的客製專案開始，把活動、報名、攜伴、簽到、餐點、社費與財報整合在同一個 App 裡。"}},{"@type":"Question","name":"不是扶青社也能用嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。系統內建扶青會務常用的地區、職位、姊妹社與合辦流程；任何有「會員＋定期活動＋攜伴＋收費」的社團，例如青商會、獅子會、同濟會、校友會、公會或讀書會，都能自訂欄位、職位與活動類型。"}},{"@type":"Question","name":"攜伴和外部賓客怎麼報名？","acceptedAnswer":{"@type":"Answer","text":"家屬、寶眷與賓客可以和社員一起報名、一起簽到，餐點與身份分類自動處理；姊妹社與外部賓客用外部連結報名，不用註冊也能簽到。"}},{"@type":"Question","name":"社費和財務怎麼管理？","acceptedAnswer":{"@type":"Answer","text":"社費繳交、活動收支、收據列印與年度財報都在系統裡；現場簽到時還沒繳費的可以當場收款入帳，財務資料一鍵匯出，會務交接不用再翻舊資料。"}},{"@type":"Question","name":"社員需要下載 App 嗎？","acceptedAnswer":{"@type":"Answer","text":"不用。系統採 PWA 技術，加到手機主畫面就像 App 一樣使用；社員用 Google 帳號登入，活動提醒、報名確認與社費催繳都透過 LINE 通知。"}}]}</script>
 </head>
 <body class="wayto-has-shared-nav cosmos cosmos-page" data-universe="enterprise" data-nav-current="solutions">
 
@@ -623,6 +624,23 @@ section.rc-cta{padding-top:100px;padding-bottom:100px}
 </section>
 
 <!-- CTA -->
+<!-- 常見問題：文字要和 <head> 的 FAQPage JSON-LD 逐字一致 -->
+<section class="cx-faq" id="faq" aria-labelledby="cxFaqTitle">
+  <div class="cx-faq-head">
+    <div class="cx-faq-tag">FAQ</div>
+    <h2 id="cxFaqTitle">社團管理系統常見問題</h2>
+    <p>扶青社與各類定期聚會社團，導入前最常問到的事。</p>
+    <p class="cx-updated">最後更新：<time datetime="2026-12-18">2026 年 12 月 18 日</time></p>
+  </div>
+  <div class="cx-faq-list">
+      <details><summary><i>01</i>RotaractClub 社團管理系統是什麼？</summary><p>這是一站式社團管理系統，從一個扶青社的客製專案開始，把活動、報名、攜伴、簽到、餐點、社費與財報整合在同一個 App 裡。</p></details>
+      <details><summary><i>02</i>不是扶青社也能用嗎？</summary><p>可以。系統內建扶青會務常用的地區、職位、姊妹社與合辦流程；任何有「會員＋定期活動＋攜伴＋收費」的社團，例如青商會、獅子會、同濟會、校友會、公會或讀書會，都能自訂欄位、職位與活動類型。</p></details>
+      <details><summary><i>03</i>攜伴和外部賓客怎麼報名？</summary><p>家屬、寶眷與賓客可以和社員一起報名、一起簽到，餐點與身份分類自動處理；姊妹社與外部賓客用外部連結報名，不用註冊也能簽到。</p></details>
+      <details><summary><i>04</i>社費和財務怎麼管理？</summary><p>社費繳交、活動收支、收據列印與年度財報都在系統裡；現場簽到時還沒繳費的可以當場收款入帳，財務資料一鍵匯出，會務交接不用再翻舊資料。</p></details>
+      <details><summary><i>05</i>社員需要下載 App 嗎？</summary><p>不用。系統採 PWA 技術，加到手機主畫面就像 App 一樣使用；社員用 Google 帳號登入，活動提醒、報名確認與社費催繳都透過 LINE 通知。</p></details>
+  </div>
+</section>
+
 <nav class="cx-related" aria-label="延伸閱讀">
   <p>延伸閱讀</p>
   <ul>

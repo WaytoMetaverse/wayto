@@ -165,6 +165,43 @@ body.cosmos-page :is(.foot-cta, .guide-cta, .geo-cta, .believe-cta, .contact-pag
   .cx-related a { padding: 9px 15px; font-size: 14px; }
 }
 
+/* 常見問題：產品頁、展示頁共用。問答文字要和 <head> 的 FAQPage JSON-LD 逐字一致，沒有可見 FAQ 就不要放 FAQPage */
+.cx-faq {
+  position: relative; z-index: 1; width: min(1100px, 100% - 48px); margin: 0 auto; padding: 96px 0 24px;
+  display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 64px; align-items: start;
+}
+.cx-faq-tag {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+  font-family: var(--f-mono); font-size: 12px; font-weight: 500; color: var(--c); letter-spacing: .2em; text-transform: uppercase;
+}
+.cx-faq-tag::before { content: ''; flex: 0 0 36px; height: 1px; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.cx-faq-head h2 { margin: 0 0 14px; font-size: clamp(26px, 3vw, 36px); font-weight: 700; line-height: 1.35; letter-spacing: .01em; }
+.cx-faq-head > p:not(.cx-updated) { margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; }
+.cx-faq-list { border-top: 1px solid var(--line); }
+.cx-faq-list details { border-bottom: 1px solid var(--line); }
+.cx-faq-list summary {
+  display: flex; align-items: center; gap: 16px; padding: 20px 4px; cursor: pointer; list-style: none;
+  font-size: 15.5px; font-weight: 700; color: #fff; line-height: 1.6;
+}
+.cx-faq-list summary::-webkit-details-marker { display: none; }
+.cx-faq-list summary i { flex: none; width: 24px; font-family: var(--f-mono); font-style: normal; font-size: 12px; color: var(--c); }
+.cx-faq-list summary::after { content: '+'; flex: none; margin-left: auto; font-size: 22px; font-weight: 300; color: var(--c); transition: transform .3s; }
+.cx-faq-list details[open] summary::after { transform: rotate(45deg); }
+.cx-faq-list summary:hover { color: color-mix(in srgb, var(--c) 35%, #fff); }
+.cx-faq-list details p { margin: 0; padding: 0 40px 22px 44px; font-size: 14px; color: var(--ink-2); line-height: 1.95; }
+@media (max-width: 1100px) {
+  .cx-faq { grid-template-columns: 1fr; gap: 32px; padding-top: 80px; }
+}
+@media (max-width: 720px) {
+  .cx-faq { padding-top: 64px; }
+  .cx-faq-list summary { gap: 10px; padding: 18px 2px; font-size: 14.5px; }
+  .cx-faq-list details p { padding: 0 10px 18px 36px; font-size: 13.5px; }
+}
+
+/* 最後更新日期：指南頁、案例頁與 FAQ 區塊共用（同一天也寫進 JSON-LD 的 dateModified） */
+.cx-updated { margin: 14px 0 0; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: var(--ink-3); }
+.cx-updated--hero { margin-top: 18px; }
+
 .cx-rv.cx-pending { opacity: 0; translate: 0 28px; }
 .cx-rv { transition: opacity .9s var(--ease-out), translate .9s var(--ease-out); transition-delay: var(--d, 0s); }
 

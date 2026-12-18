@@ -55,6 +55,8 @@
 
 ## Representative cases
 
+- [3D 效果圖作品](https://wayto.com.tw/cases-3d.html): Portfolio of interior, commercial, and property 3D renderings and 360° panoramas.
+- [系統開發作品](https://wayto.com.tw/cases-system.html): Portfolio of custom systems and in-house software products.
 - [元境大喜](https://wayto.com.tw/proptech.html): Property sales 3D real-time guided presentation software.
 - [LUXUS Paint Taiwan](https://wayto.com.tw/luxus.html): Interactive exhibition software for decorative paint material simulation.
 - [pokēpokē 波奇波奇](https://wayto.com.tw/case-study-bocchi.html): Real-time 3D store expansion proposal and automatic construction drawing software for a franchise brand.

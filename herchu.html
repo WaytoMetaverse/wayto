@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;800;900&family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/layout.css?v=cta-uniform-20260624">
 <link rel="stylesheet" href="shared/cosmos.css?v=cosmos-20261104">
-<link rel="stylesheet" href="shared/cosmos-page.css?v=cosmos-20261031d">
+<link rel="stylesheet" href="shared/cosmos-page.css?v=cosmos-20261218">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"磐石砌好厝","alternateName":"活動管理平台","description":"為會員制組織打造的活動管理平台，整合活動報名、簽到、繳費、菜單、講師預約與來賓庫。","applicationCategory":"BusinessApplication","operatingSystem":"Web, iOS, Android","url":"https://wayto.com.tw/herchu.html","image":"https://wayto.com.tw/uploads/herchu/logo.jpg","publisher":{"@type":"Organization","name":"Wayto Metaverse Technology Co., Ltd.","url":"https://wayto.com.tw"}}</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -290,6 +290,7 @@ section.he-cta{padding-top:100px;padding-bottom:100px}
   gtag('config', 'G-F1SWCVSH9F');
 </script>
 <script src="shared/track.js?v=track-20261102" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://wayto.com.tw/herchu.html#faq","url":"https://wayto.com.tw/herchu.html","inLanguage":"zh-TW","dateModified":"2026-12-18","mainEntity":[{"@type":"Question","name":"磐石砌好厝活動管理平台是什麼？","acceptedAnswer":{"@type":"Answer","text":"這是為以活動為中心的會員制組織打造的管理平台，整合活動報名、繳費、簽到、餐點、講師預約與來賓庫。最初為建築產業會員社團「磐石砌好厝」客製開發，後來發現產業組織的活動流程其實一樣，於是抽象成平台。"}},{"@type":"Question","name":"哪些組織適合導入？","acceptedAnswer":{"@type":"Answer","text":"主軸是「會員制＋定期活動＋餐點／簽到」的組織，例如產業協會、商會、建築師公會、同業公會、獅子會、青商會、校友會與企業內部聚會；活動類型、權限名稱與繳費規則都能依組織客製。"}},{"@type":"Question","name":"固定成員和單次參加的費用怎麼算？","acceptedAnswer":{"@type":"Answer","text":"系統支援兩種計費模式自動切換：單次成員按次繳費，固定成員按月計算（當月活動次數 × 單價）。現場簽到時可同步標記繳費，收支自動記進財務。"}},{"@type":"Question","name":"怎麼通知會員、統計餐點？","acceptedAnswer":{"@type":"Answer","text":"內建 LINE Bot 與推播通知，活動提醒、報名確認與繳費催收直接送達；每月菜單預先規劃，報名時自動帶入餐點選項，會前一鍵匯出餐廳清單。"}},{"@type":"Question","name":"權限怎麼分工？","acceptedAnswer":{"@type":"Answer","text":"角色權限拆得細：管理者分配權限並管理所有模組；活動、財務、菜單、簽到各有功能管理員；一般成員可以報名、選餐點、查看來賓庫與自己的繳費紀錄。"}}]}</script>
 </head>
 <body class="wayto-has-shared-nav cosmos cosmos-page" data-universe="enterprise" data-nav-current="solutions">
 
@@ -624,6 +625,23 @@ section.he-cta{padding-top:100px;padding-bottom:100px}
 </section>
 
 <!-- CTA -->
+<!-- 常見問題：文字要和 <head> 的 FAQPage JSON-LD 逐字一致 -->
+<section class="cx-faq" id="faq" aria-labelledby="cxFaqTitle">
+  <div class="cx-faq-head">
+    <div class="cx-faq-tag">FAQ</div>
+    <h2 id="cxFaqTitle">活動管理平台常見問題</h2>
+    <p>會員制組織導入前，最常問到的報名、繳費、餐點與權限問題。</p>
+    <p class="cx-updated">最後更新：<time datetime="2026-12-18">2026 年 12 月 18 日</time></p>
+  </div>
+  <div class="cx-faq-list">
+      <details><summary><i>01</i>磐石砌好厝活動管理平台是什麼？</summary><p>這是為以活動為中心的會員制組織打造的管理平台，整合活動報名、繳費、簽到、餐點、講師預約與來賓庫。最初為建築產業會員社團「磐石砌好厝」客製開發，後來發現產業組織的活動流程其實一樣，於是抽象成平台。</p></details>
+      <details><summary><i>02</i>哪些組織適合導入？</summary><p>主軸是「會員制＋定期活動＋餐點／簽到」的組織，例如產業協會、商會、建築師公會、同業公會、獅子會、青商會、校友會與企業內部聚會；活動類型、權限名稱與繳費規則都能依組織客製。</p></details>
+      <details><summary><i>03</i>固定成員和單次參加的費用怎麼算？</summary><p>系統支援兩種計費模式自動切換：單次成員按次繳費，固定成員按月計算（當月活動次數 × 單價）。現場簽到時可同步標記繳費，收支自動記進財務。</p></details>
+      <details><summary><i>04</i>怎麼通知會員、統計餐點？</summary><p>內建 LINE Bot 與推播通知，活動提醒、報名確認與繳費催收直接送達；每月菜單預先規劃，報名時自動帶入餐點選項，會前一鍵匯出餐廳清單。</p></details>
+      <details><summary><i>05</i>權限怎麼分工？</summary><p>角色權限拆得細：管理者分配權限並管理所有模組；活動、財務、菜單、簽到各有功能管理員；一般成員可以報名、選餐點、查看來賓庫與自己的繳費紀錄。</p></details>
+  </div>
+</section>
+
 <nav class="cx-related" aria-label="延伸閱讀">
   <p>延伸閱讀</p>
   <ul>

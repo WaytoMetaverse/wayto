@@ -18,14 +18,14 @@
   <meta property="og:url" content="https://wayto.com.tw/enterprise-showcase.html">
   <meta property="og:locale" content="zh_TW">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://wayto.com.tw/enterprise-showcase.html#webpage","url":"https://wayto.com.tw/enterprise-showcase.html","name":"企業系統互動體驗｜親手點一遍流程","inLanguage":"zh-TW","isPartOf":{"@id":"https://wayto.com.tw/#website"},"about":{"@id":"https://wayto.com.tw/#organization"},"primaryImageOfPage":"https://wayto.com.tw/uploads/enterprise-showcase/og.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://wayto.com.tw/"},{"@type":"ListItem","position":2,"name":"系統數位化","item":"https://wayto.com.tw/solutions-enterprise-digital.html"},{"@type":"ListItem","position":3,"name":"企業系統互動體驗","item":"https://wayto.com.tw/enterprise-showcase.html"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","dateModified":"2026-12-18","@id":"https://wayto.com.tw/enterprise-showcase.html#webpage","url":"https://wayto.com.tw/enterprise-showcase.html","name":"企業系統互動體驗｜親手點一遍流程","inLanguage":"zh-TW","isPartOf":{"@id":"https://wayto.com.tw/#website"},"about":{"@id":"https://wayto.com.tw/#organization"},"primaryImageOfPage":"https://wayto.com.tw/uploads/enterprise-showcase/og.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://wayto.com.tw/"},{"@type":"ListItem","position":2,"name":"系統數位化","item":"https://wayto.com.tw/solutions-enterprise-digital.html"},{"@type":"ListItem","position":3,"name":"企業系統互動體驗","item":"https://wayto.com.tw/enterprise-showcase.html"}]}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="shared/layout.css?v=cta-uniform-20260624">
   <link rel="stylesheet" href="shared/cosmos.css?v=cosmos-20261104">
-  <link rel="stylesheet" href="shared/cosmos-page.css?v=cosmos-20261031d">
-  <link rel="stylesheet" href="shared/property-showcase.css?v=ps-20261208">
+  <link rel="stylesheet" href="shared/cosmos-page.css?v=cosmos-20261218">
+  <link rel="stylesheet" href="shared/property-showcase.css?v=ps-20261218">
   <link rel="stylesheet" href="shared/enterprise-showcase.css?v=es-20261031b">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-F1SWCVSH9F"></script>
@@ -37,6 +37,7 @@
   gtag('config', 'G-F1SWCVSH9F');
 </script>
 <script src="shared/track.js?v=track-20261102" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://wayto.com.tw/enterprise-showcase.html#faq","url":"https://wayto.com.tw/enterprise-showcase.html","inLanguage":"zh-TW","dateModified":"2026-12-18","mainEntity":[{"@type":"Question","name":"企業流程數位化可以處理哪些事？","acceptedAnswer":{"@type":"Answer","text":"報名、收款、簽到、預約、表單與簽核、多系統串接、儀表板與稽核等，把散落在 LINE、紙本與 Excel 的流程收進同一套系統。"}},{"@type":"Question","name":"該用現成產品，還是客製開發？","acceptedAnswer":{"@type":"Answer","text":"告訴我們現在用哪些工具、卡在哪一段，我們會幫你判斷。社團活動、會員組織與空間租賃已有可直接導入的系統；流程特殊的，再照你的流程客製開發。"}},{"@type":"Question","name":"客製系統開發的流程是什麼？","acceptedAnswer":{"@type":"Answer","text":"分五個階段：理解流程（訪談關鍵角色，釐清表單、簽核與例外情境）、梳理需求（欄位、權限、報表與稽核軌跡）、設計系統（資訊架構、後台版型與行動端動線）、導入實作（開發、串接、測試、教育訓練與上線演練），以及上線後的持續優化。"}},{"@type":"Question","name":"系統可以串 LINE 和線上付款嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。例如社團系統用 LINE 自動通知與接龍，SpaceEase 支援 LINE Pay 線上付款並自動發送電子鎖密碼，報名、收款、簽到與財務入帳串在同一條流程裡。"}},{"@type":"Question","name":"有實際導入的案例嗎？","acceptedAnswer":{"@type":"Answer","text":"有。連鎖加盟品牌 pokēpokē 波奇波奇的展店提案編輯器，讓展店提案週期從以週計縮短到以分鐘計；扶青社團管理系統把一場活動從建立到結算，從 5 個工具收斂成 1 套系統。"}}]}</script>
 </head>
 <body class="wayto-has-shared-nav cosmos cosmos-page ps-page es-page" data-universe="enterprise" data-nav-current="solutions">
 
@@ -692,7 +693,24 @@
     </section>
 
     <!-- 5. CTA -->
-    <section class="ps-cta" aria-labelledby="esCtaTitle">
+    <!-- 常見問題：文字要和 <head> 的 FAQPage JSON-LD 逐字一致 -->
+<section class="cx-faq" id="faq" aria-labelledby="cxFaqTitle">
+  <div class="cx-faq-head">
+    <div class="cx-faq-tag">FAQ</div>
+    <h2 id="cxFaqTitle">企業流程數位化常見問題</h2>
+    <p>評估要把流程收進系統前，最常問到的幾件事。</p>
+    <p class="cx-updated">最後更新：<time datetime="2026-12-18">2026 年 12 月 18 日</time></p>
+  </div>
+  <div class="cx-faq-list">
+      <details><summary><i>01</i>企業流程數位化可以處理哪些事？</summary><p>報名、收款、簽到、預約、表單與簽核、多系統串接、儀表板與稽核等，把散落在 LINE、紙本與 Excel 的流程收進同一套系統。</p></details>
+      <details><summary><i>02</i>該用現成產品，還是客製開發？</summary><p>告訴我們現在用哪些工具、卡在哪一段，我們會幫你判斷。社團活動、會員組織與空間租賃已有可直接導入的系統；流程特殊的，再照你的流程客製開發。</p></details>
+      <details><summary><i>03</i>客製系統開發的流程是什麼？</summary><p>分五個階段：理解流程（訪談關鍵角色，釐清表單、簽核與例外情境）、梳理需求（欄位、權限、報表與稽核軌跡）、設計系統（資訊架構、後台版型與行動端動線）、導入實作（開發、串接、測試、教育訓練與上線演練），以及上線後的持續優化。</p></details>
+      <details><summary><i>04</i>系統可以串 LINE 和線上付款嗎？</summary><p>可以。例如社團系統用 LINE 自動通知與接龍，SpaceEase 支援 LINE Pay 線上付款並自動發送電子鎖密碼，報名、收款、簽到與財務入帳串在同一條流程裡。</p></details>
+      <details><summary><i>05</i>有實際導入的案例嗎？</summary><p>有。連鎖加盟品牌 pokēpokē 波奇波奇的展店提案編輯器，讓展店提案週期從以週計縮短到以分鐘計；扶青社團管理系統把一場活動從建立到結算，從 5 個工具收斂成 1 套系統。</p></details>
+  </div>
+</section>
+
+<section class="ps-cta" aria-labelledby="esCtaTitle">
       <div class="ps-wrap cx-rv">
         <h2 id="esCtaTitle">下一個上軌道的，<br>是<em>你的流程</em>。</h2>
         <p>告訴我們現在用哪些工具、卡在哪一段，我們幫你判斷用現成產品就好，還是值得客製。</p>
