@@ -2,6 +2,7 @@
    1) .ps-theatre：滾一下推開星空中的小窗，再滾一下就以 WebGL 轉場（條碼 / 網點 / 穿越）換到下一幕；
       每一幕都是 Unreal 專案算出來的運鏡影片，輪到那一幕才播放；「街區」可以切換周邊地點
    2) 樣品屋：滾一下走到下一個空間；日照：影格跟著捲動播放
+   手機（只有觸控）上不攔手指：頁面原生捲動，畫面跟著捲動進度走，每一站有吸附點（見 stepper）
    沒有 WebGL 時退回 2D 淡入淡出；prefers-reduced-motion 或省流量時只放每段的首格畫面 */
 (function () {
   'use strict';
@@ -14,6 +15,8 @@
   var saveData = !!(navigator.connection && navigator.connection.saveData);
   var stills = reduce || saveData;
   var small = Math.min(screen.width, screen.height) <= 820; // 手機、小平板用 960 寬的影片
+  // 只有觸控、沒有滑鼠的裝置（手機、平板）：畫面跟著手指捲動走（見 stepper）
+  var touchUI = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
   // id 對應 video/<id>.mp4、video/<id>-m.mp4 與首格畫面 poster/<id>.webp
   // focus: [橫式取景, 直式取景] 的 x/y（0–1，取景偏移量）；type: 由這一幕轉到下一幕的轉場
@@ -61,8 +64,53 @@
       busyUntil = performance.now() + (opt.go(i, instant) || 0);
     }
     function jump(i) { // 走過去，捲動位置也對齊那一站（瞬間對齊；舞台是釘住的，畫面不會跳）
+      if (follow) { // 手機：直接把頁面捲過去，畫面跟著捲動進度走
+        window.scrollTo({ top: stopY(clamp(i, 0, S - 1)), behavior: reduce ? 'auto' : 'smooth' });
+        return;
+      }
       go(i);
       window.scrollTo({ top: stopY(at), behavior: 'instant' });
+    }
+
+    /* 手機（觸控、沒有滑鼠）：不攔手指，頁面照原生捲動跟著手指走、放開有慣性；
+       每一站放一個吸附點（scroll-snap-stop: always），放開後停在下一站，用力甩也不會一口氣飛過好幾站。
+       畫面由 opt.scrub(f) 依捲動進度即時跟上（轉場跟著手指推進），不再依時間播放 */
+    var follow = touchUI && !!opt.scrub, marks = [];
+    if (follow) {
+      document.documentElement.classList.add('ps-follow');
+      for (var m = 0; m < S; m++) {
+        var mk = document.createElement('i');
+        mk.className = 'ps-snap';
+        mk.setAttribute('aria-hidden', 'true');
+        root.appendChild(mk);
+        marks.push(mk);
+      }
+      var placeW = -1;
+      var place = function (force) { // 網址列伸縮造成的小幅高度變化不重排，免得吸附點在捲動中移動
+        if (!force && window.innerWidth === placeW) return;
+        placeW = window.innerWidth;
+        var len = root.offsetHeight - window.innerHeight;
+        marks.forEach(function (el, n) { el.style.top = Math.round(len * opt.frac(n)) + 'px'; });
+      };
+      place(true);
+      window.addEventListener('resize', function () { place(false); });
+      window.addEventListener('load', function () { place(true); });
+
+      // 保險：手指放開、捲動停下來時還停在兩站之間（瀏覽器的吸附只在靠近時才生效），就順順滑到最近的一站，
+      // 不讓畫面停在轉場半路。監聽都是 passive，不影響捲動
+      var touching = false, settleId = 0;
+      window.addEventListener('touchstart', function () { touching = true; clearTimeout(settleId); }, { passive: true });
+      window.addEventListener('touchend', function () { touching = false; armSettle(); }, { passive: true });
+      window.addEventListener('touchcancel', function () { touching = false; armSettle(); }, { passive: true });
+      var armSettle = function () { clearTimeout(settleId); settleId = setTimeout(settle, 200); };
+      var settle = function () {
+        if (touching || !pinned()) return;
+        var f = sectionProgress(root);
+        if (f > opt.frac(S - 1) + .001) return; // 最後一站之後是離開這段的捲動，不拉回
+        var y = stopY(at);
+        if (Math.abs(window.pageYOffset - y) > 2) window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', function () { if (!touching) armSettle(); }, { passive: true });
     }
 
     window.addEventListener('wheel', function (e) {
@@ -91,41 +139,42 @@
       if (performance.now() >= busyUntil) jump(at + dir);
     });
 
-    // 手機：一次滑動 = 一站。手指一開始往上下滑就接手（頁面不跟著捲），滑超過 40px 當下就換站，不用等放開；
-    // 轉場還沒播完也接受下一次滑動（從目前畫面接著走，不會跳），快速連滑不會被吃掉。
-    // 左右滑（例如周邊地點按鈕列）、單純點按，或在第一站往回、最後一站往下滑，照常交給瀏覽器。
-    // 監聽掛在區塊本身而不是 window：頁面其他地方的捲動不必等主執行緒，維持流暢
+    // 有滑鼠又有觸控螢幕的裝置（觸控筆電）：手指滑一次 = 一站。手指一開始往上下滑就接手，滑超過 40px 就換站；
+    // 左右滑、單純點按，或在第一站往回、最後一站往下滑，照常交給瀏覽器。監聽掛在區塊本身，頁面其他地方照常流暢捲動
     var ty = 0, tx = 0, tMode = -1, fired = false; // tMode：0 還沒判斷、1 接手、-1 放行
-    root.addEventListener('touchstart', function (e) {
-      tMode = e.touches.length === 1 ? 0 : -1;
-      fired = false;
-      ty = e.touches[0].clientY; tx = e.touches[0].clientX;
-    }, { passive: true });
-    root.addEventListener('touchmove', function (e) {
-      if (tMode < 0) return;
-      var dy = ty - e.touches[0].clientY, dx = tx - e.touches[0].clientX;
-      if (tMode === 0) {
-        if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return;
-        var dir = dy > 0 ? 1 : -1;
-        var free = at + dir < 0 || at + dir > S - 1;
-        tMode = (Math.abs(dy) > Math.abs(dx) && pinned() && !free) ? 1 : -1;
+    if (!follow) {
+      root.addEventListener('touchstart', function (e) {
+        tMode = e.touches.length === 1 ? 0 : -1;
+        fired = false;
+        ty = e.touches[0].clientY; tx = e.touches[0].clientX;
+      }, { passive: true });
+      root.addEventListener('touchmove', function (e) {
         if (tMode < 0) return;
-      }
-      if (e.cancelable) e.preventDefault();
-      if (!fired && Math.abs(dy) > 40) {
-        fired = true;
-        var d = dy > 0 ? 1 : -1;
-        if (at + d >= 0 && at + d <= S - 1) jump(at + d);
-      }
-    }, { passive: false });
-    root.addEventListener('touchend', function () { tMode = -1; });
-    root.addEventListener('touchcancel', function () { tMode = -1; });
+        var dy = ty - e.touches[0].clientY, dx = tx - e.touches[0].clientX;
+        if (tMode === 0) {
+          if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return;
+          var dir = dy > 0 ? 1 : -1;
+          var free = at + dir < 0 || at + dir > S - 1;
+          tMode = (Math.abs(dy) > Math.abs(dx) && pinned() && !free) ? 1 : -1;
+          if (tMode < 0) return;
+        }
+        if (e.cancelable) e.preventDefault();
+        if (!fired && Math.abs(dy) > 40) {
+          fired = true;
+          var d = dy > 0 ? 1 : -1;
+          if (at + d >= 0 && at + d <= S - 1) jump(at + d);
+        }
+      }, { passive: false });
+      root.addEventListener('touchend', function () { tMode = -1; });
+      root.addEventListener('touchcancel', function () { tMode = -1; });
+    }
 
     function onScroll() {
       var r = root.getBoundingClientRect();
       if (r.top >= window.innerHeight || r.bottom <= 0) { near = false; return; }
       var f = sectionProgress(root), best = 0;
       for (var i = 1; i < S; i++) if (Math.abs(opt.frac(i) - f) < Math.abs(opt.frac(best) - f)) best = i;
+      if (follow) { at = best; opt.scrub(f, best, !near); near = true; return; }
       if (best !== at) go(best, !near); // 從遠處跳進來（例如由下往上捲回來）就直接定位
       near = true;
     }
@@ -452,15 +501,30 @@
       return dur;
     }
 
+    // 手機：畫面位置直接跟著捲動進度（轉場跟著手指推進），靠近一站就貼齊，避免停在轉場半路
+    var scrubbing = false, lastNow = 0;
+    function scrubTo(f, best, instant) {
+      var u = Math.min(f * units, STOPS[STOPS.length - 1]);
+      if (Math.abs(u - STOPS[best]) < .1) u = STOPS[best];
+      scrubbing = true;
+      uTo = u;
+      if (instant || reduce) uCur = u;
+      request();
+    }
+
     var lastIntro = -1, lastMobile = null;
     function render() {
       queued = false;
       var now = performance.now();
       var moved = uCur !== uTo;
-      if (moved) {
+      if (moved && scrubbing) { // 緩動追上捲動位置（依實際經過時間，高更新率螢幕也一樣快）
+        var kq = 1 - Math.pow(.72, clamp((now - lastNow) / 16.7, .5, 3));
+        uCur = Math.abs(uTo - uCur) < .002 ? uTo : uCur + (uTo - uCur) * kq;
+      } else if (moved) {
         var q = dur ? clamp((now - t0) / dur, 0, 1) : 1;
         uCur = q >= 1 ? uTo : uFrom + (uTo - uFrom) * (.5 - .5 * Math.cos(Math.PI * q));
       }
+      lastNow = now;
       var u = uCur;
       var intro = ease(clamp(u / INTRO, 0, 1));
       var v = Math.max(u - INTRO, 0);
@@ -568,7 +632,8 @@
     stepper(root, {
       count: STOPS.length,
       frac: function (i) { return STOPS[i] / units; },
-      go: goStop
+      go: goStop,
+      scrub: scrubTo
     });
   }
 
@@ -643,11 +708,13 @@
     var W = 0, H = 0, pos = stops[0], anim = 0, busyUntil = 0;
     var loader = loadFrames(root, function () { if (performance.now() > busyUntil) paint(); });
 
-    function paint() {
+    var drawn = -1, lastF = '';
+    function paint() { // 同一張影格不重畫、進度條數值沒變不重寫
       var i = loader.nearest(Math.round(pos));
       if (i < 0 || !W) return;
-      drawCover(ctx, loader.frames[i], W, H, .5, .5, 1);
-      list.style.setProperty('--f', (pos / (loader.count - 1)).toFixed(4));
+      if (i !== drawn) { drawn = i; drawCover(ctx, loader.frames[i], W, H, .5, .5, 1); }
+      var f = (pos / (loader.count - 1)).toFixed(3);
+      if (f !== lastF) { lastF = f; list.style.setProperty('--f', f); }
     }
 
     function go(i, instant) {
@@ -678,10 +745,37 @@
       return total;
     }
 
+    // 手機：影格直接跟著捲動進度走（手指推多少就走多少），房間名稱亮最近的一站；靠近一站就貼齊那一格
+    var posTo = pos, seg = -1, chasing = false, lastT = 0, room = 0;
+    function scrub(f, best, instant) {
+      var g = f * (S - 1), i = Math.min(Math.floor(g), S - 2), t = g - i;
+      posTo = Math.abs(g - best) < .1 ? stops[best] : stops[i] + (stops[i + 1] - stops[i]) * t;
+      if (best !== room) {
+        room = best;
+        rooms.forEach(function (r, n) { r.classList.toggle('on', n === best); });
+        root.classList.toggle('walking', best > 0);
+      }
+      if (i !== seg) { // 正在走的這段影格先載，往前走的方向優先
+        var back = seg > i;
+        seg = i;
+        loader.prioritize(back ? stops[i + 1] : stops[i], back ? stops[i] : stops[i + 1]);
+      }
+      if (instant || reduce) { pos = posTo; paint(); return; }
+      if (!chasing) { chasing = true; lastT = performance.now(); requestAnimationFrame(chase); }
+    }
+    function chase(now) {
+      var k = 1 - Math.pow(.7, clamp((now - lastT) / 16.7, .5, 3));
+      lastT = now;
+      pos = Math.abs(posTo - pos) < .3 ? posTo : pos + (posTo - pos) * k;
+      paint();
+      if (pos !== posTo) requestAnimationFrame(chase); else chasing = false;
+    }
+
     function resize() {
       var w = Math.round(canvas.clientWidth * dprCap), h = Math.round(canvas.clientHeight * dprCap);
       if (w === W && h === H) return;
       W = canvas.width = w; H = canvas.height = h;
+      drawn = -1;
       paint();
     }
 
@@ -691,7 +785,8 @@
     var walk = stepper(root, {
       count: S,
       frac: function (i) { return i / (S - 1); },
-      go: go
+      go: go,
+      scrub: scrub
     });
     rooms.forEach(function (r, i) { // 點房間名稱直接走過去
       r.setAttribute('role', 'button');
