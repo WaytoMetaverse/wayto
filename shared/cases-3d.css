@@ -124,6 +124,11 @@ body.cosmos-page.cases-3d-page main#hero .about-hero-desc {
   line-height: 1.95;
   color: var(--ink-2);
 }
+body.cosmos-page.cases-3d-page main#hero .about-hero-desc a {
+  color: var(--c);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* 主要按鈕（.btn-gold / .btn-dark）→ 宇宙漸層膠囊（同 .cx-btn） */
 body.cosmos-page.cases-3d-page a.btn-gold,

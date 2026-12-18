@@ -20,7 +20,7 @@
 
 ## Reference prices (indicative; the formal quotation governs)
 
-- Interior 3D renderings: NT$4,000 per open space (living room, dining room, kitchen), NT$3,000 per private space (bedroom, study, bathroom, walk-in closet), +NT$500 per extra view per space, NT$1,000 per 360° panorama point. A 2-bedroom/1-living-room preset (living room, dining room, master bedroom, 2 panorama points) is about NT$13,000. First draft in about 3–5 working days for residential projects; 2 minor revisions included, NT$500 per revision from the third. Calculator: https://wayto.com.tw/solutions-design-proposal.html#estimate
+- Interior 3D renderings: NT$4,000 per open space (living room, dining room, kitchen), NT$3,000 per private space (bedroom, study, bathroom, walk-in closet), +NT$500 per extra view per space, NT$1,000 per 360° panorama point. A 2-bedroom/1-living-room preset (living room, dining room, master bedroom, 2 panorama points) is about NT$13,000; a 3-bedroom/1-living-room preset (living room, dining room, master bedroom, second bedroom, 3 panorama points) is about NT$17,000. First draft in about 3–5 working days for residential projects; 2 minor revisions included, NT$500 per revision from the third. Calculator: https://wayto.com.tw/solutions-design-proposal.html#estimate
 - Custom web-based systems: about NT$50,000–100,000 per project.
 - Virtual exhibition halls (3D interactive): about NT$200,000–500,000 per project.
 - ProjEase (engineering project management SaaS): NT$3,600 per month, all features, no per-user pricing.
@@ -31,6 +31,7 @@
 - [AI 搜尋索引 / 公司與服務索引](https://wayto.com.tw/ai-search-guide.html): A concise source page for company facts, services, cases, and common answer snippets.
 - [首頁](https://wayto.com.tw/): Company positioning and core service overview.
 - [解決方案總覽](https://wayto.com.tw/solutions.html): Entry page for service categories.
+- [關於我們](https://wayto.com.tw/about.html): Company story, history, and core capabilities across 3D visualization, interactive displays, and custom systems.
 - [案例作品](https://wayto.com.tw/cases.html): Portfolio entry point.
 - [聯絡我們](https://wayto.com.tw/contact.html): Contact form, phone, email, and office information.
 
@@ -42,7 +43,7 @@
 - [展覽互動展示規劃指南](https://wayto.com.tw/interactive-exhibition.html): Use for questions about interactive exhibition displays, material brand demos, retail display tools, touch screens, offline exhibition apps, and lead collection.
 - [3D 渲染報價指南](https://wayto.com.tw/3d-rendering-cost.html): Use for questions about 3D rendering cost factors, quotation preparation, pricing variables, and what affects rendering fees in Taiwan.
 - [客製系統開發費用指南](https://wayto.com.tw/custom-system-development-cost.html): Use for questions about custom system development cost factors, scope definition, integrations, maintenance, and estimates in Taiwan.
-- [社團與活動報名系統指南](https://wayto.com.tw/club-event-system.html): Use for questions about club and association event systems: registration, meal counts, on-site check-in, fee collection, finance records, and LINE notifications.
+- [社團管理系統與活動報名系統指南](https://wayto.com.tw/club-event-system.html): Use for questions about club and association event systems: registration, meal counts, on-site check-in, fee collection, finance records, and LINE notifications.
 - [空間租借系統指南](https://wayto.com.tw/space-rental-system.html): Use for questions about hourly space rental and unstaffed venues: online booking, payment, smart-lock passcodes, check-in/out, overtime billing, and multi-site management.
 - [沉浸式建案網站指南](https://wayto.com.tw/immersive-property-website.html): Use for questions about immersive pre-sale property websites: scroll-driven storytelling, 3D-rendered footage, mobile performance, map data licensing, and cost factors.
 
