@@ -2,7 +2,7 @@
    1) .ps-theatre：滾一下推開星空中的小窗，再滾一下就以 WebGL 轉場（條碼 / 網點 / 穿越）換到下一幕；
       每一幕都是 Unreal 專案算出來的運鏡影片，輪到那一幕才播放；「街區」可以切換周邊地點
    2) 樣品屋：滾一下走到下一個空間；日照：影格跟著捲動播放
-   手機（只有觸控）上不攔手指：頁面原生捲動，畫面跟著捲動進度走，每一站有吸附點（見 stepper）
+   手機（只有觸控）上不攔手指：頁面原生捲動，畫面以穩定步調追上捲動位置；停在轉場半路時順著方向補完（見 stepper）
    沒有 WebGL 時退回 2D 淡入淡出；prefers-reduced-motion 或省流量時只放每段的首格畫面 */
 (function () {
   'use strict';
@@ -37,6 +37,27 @@
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function ease(t) { return t * t * (3 - 2 * t); }
+
+  // 手機跟手捲動：每一站前後各 HOLD（站距的比例）是停留區，中間才是轉場；hold(x) 把站座標換成畫面該在的位置
+  var HOLD = .12; // 太大會讓手指拖了一段畫面卻不動，又像滑不動
+  function hold(x) { var i = Math.floor(x); return i + clamp((x - i - HOLD) / (1 - 2 * HOLD), 0, 1); }
+
+  /* 以穩定速度追目標：起步加速、途中等速（不超過 vmax）、快到時減速停住。
+     手機上畫面不直接黏著捲動位置（那樣甩一下就像快轉），而是用固定的步調走過去 */
+  function Mover(vmax, acc) {
+    var m = { pos: 0, vel: 0 };
+    m.step = function (target, dt) { // dt 秒；回傳是否已停在目標
+      var d = target - m.pos;
+      if (Math.abs(d) < vmax * .002 && Math.abs(m.vel) < vmax * .05) { m.pos = target; m.vel = 0; return true; }
+      var want = (d > 0 ? 1 : -1) * Math.min(vmax, Math.sqrt(2 * acc * Math.abs(d)));
+      m.vel += clamp(want - m.vel, -acc * dt, acc * dt);
+      var np = m.pos + m.vel * dt;
+      if ((target - np) * d < 0) { m.pos = target; m.vel = 0; return true; } // 不衝過頭
+      m.pos = np;
+      return false;
+    };
+    return m;
+  }
   function sectionProgress(el) {
     var r = el.getBoundingClientRect();
     var len = r.height - window.innerHeight;
@@ -72,45 +93,36 @@
       window.scrollTo({ top: stopY(at), behavior: 'instant' });
     }
 
-    /* 手機（觸控、沒有滑鼠）：不攔手指，頁面照原生捲動跟著手指走、放開有慣性；
-       每一站放一個吸附點（scroll-snap-stop: always），放開後停在下一站，用力甩也不會一口氣飛過好幾站。
-       畫面由 opt.scrub(f) 依捲動進度即時跟上（轉場跟著手指推進），不再依時間播放 */
-    var follow = touchUI && !!opt.scrub, marks = [];
+    /* 手機（觸控、沒有滑鼠）：不攔手指，頁面照原生捲動跟著手指走、放開有慣性，也不設吸附點（吸附會把沒滑過半站的手勢拉回去，像滑不動）。
+       捲動位置換算成「站」座標 x（0 = 第一站、1 = 第二站…），交給 opt.scrub(x) 讓畫面以穩定的速度追上；
+       每一站前後各有一段停留區（HOLD），停在這裡畫面就是完整的一幕。
+       手指放開、捲動停下來時若剛好停在兩站之間的轉場段，就順著剛才捲動的方向滑完到下一站，不會往回拉 */
+    var follow = touchUI && !!opt.scrub;
+    function stopX(f) { // 區塊捲動進度 f → 站座標 x；最後一站之後（離開這段的捲動）固定在最後一站
+      if (f >= opt.frac(S - 1)) return S - 1;
+      for (var i = 0; i < S - 1; i++) if (f < opt.frac(i + 1)) return i + (f - opt.frac(i)) / (opt.frac(i + 1) - opt.frac(i));
+      return S - 1;
+    }
     if (follow) {
       document.documentElement.classList.add('ps-follow');
-      for (var m = 0; m < S; m++) {
-        var mk = document.createElement('i');
-        mk.className = 'ps-snap';
-        mk.setAttribute('aria-hidden', 'true');
-        root.appendChild(mk);
-        marks.push(mk);
-      }
-      var placeW = -1;
-      var place = function (force) { // 網址列伸縮造成的小幅高度變化不重排，免得吸附點在捲動中移動
-        if (!force && window.innerWidth === placeW) return;
-        placeW = window.innerWidth;
-        var len = root.offsetHeight - window.innerHeight;
-        marks.forEach(function (el, n) { el.style.top = Math.round(len * opt.frac(n)) + 'px'; });
-      };
-      place(true);
-      window.addEventListener('resize', function () { place(false); });
-      window.addEventListener('load', function () { place(true); });
-
-      // 保險：手指放開、捲動停下來時還停在兩站之間（瀏覽器的吸附只在靠近時才生效），就順順滑到最近的一站，
-      // 不讓畫面停在轉場半路。監聽都是 passive，不影響捲動
-      var touching = false, settleId = 0;
+      var touching = false, settleId = 0, lastY = window.pageYOffset, dirY = 1;
       window.addEventListener('touchstart', function () { touching = true; clearTimeout(settleId); }, { passive: true });
       window.addEventListener('touchend', function () { touching = false; armSettle(); }, { passive: true });
       window.addEventListener('touchcancel', function () { touching = false; armSettle(); }, { passive: true });
-      var armSettle = function () { clearTimeout(settleId); settleId = setTimeout(settle, 200); };
+      var armSettle = function () { clearTimeout(settleId); settleId = setTimeout(settle, 260); };
       var settle = function () {
         if (touching || !pinned()) return;
         var f = sectionProgress(root);
-        if (f > opt.frac(S - 1) + .001) return; // 最後一站之後是離開這段的捲動，不拉回
-        var y = stopY(at);
-        if (Math.abs(window.pageYOffset - y) > 2) window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+        if (f >= opt.frac(S - 1)) return; // 最後一站之後是離開這段的捲動，不動它
+        var x = stopX(f), i = Math.floor(x), t = x - i;
+        if (t <= HOLD || t >= 1 - HOLD) return; // 停在停留區：畫面已經是完整的一幕
+        window.scrollTo({ top: stopY(clamp(dirY > 0 ? i + 1 : i, 0, S - 1)), behavior: reduce ? 'auto' : 'smooth' });
       };
-      window.addEventListener('scroll', function () { if (!touching) armSettle(); }, { passive: true });
+      window.addEventListener('scroll', function () {
+        var y = window.pageYOffset;
+        if (y !== lastY) { dirY = y > lastY ? 1 : -1; lastY = y; }
+        if (!touching) armSettle();
+      }, { passive: true });
     }
 
     window.addEventListener('wheel', function (e) {
@@ -174,7 +186,7 @@
       if (r.top >= window.innerHeight || r.bottom <= 0) { near = false; return; }
       var f = sectionProgress(root), best = 0;
       for (var i = 1; i < S; i++) if (Math.abs(opt.frac(i) - f) < Math.abs(opt.frac(best) - f)) best = i;
-      if (follow) { at = best; opt.scrub(f, best, !near); near = true; return; }
+      if (follow) { var x = stopX(f); at = Math.round(x); opt.scrub(x, !near); near = true; return; }
       if (best !== at) go(best, !near); // 從遠處跳進來（例如由下往上捲回來）就直接定位
       near = true;
     }
@@ -417,7 +429,10 @@
       v.setAttribute('playsinline', '');
       v.preload = 'auto';
       v.addEventListener('playing', function () {
-        s.live = true; s.w = v.videoWidth; s.h = v.videoHeight; s.up = -1; request();
+        s.live = true; s.w = v.videoWidth; s.h = v.videoHeight; s.up = -1;
+        if (!s.want) { v.pause(); v.currentTime = 0; } // 只是預熱：資料進來了就停回第一格待命（和首格畫面對得上）
+        s.warmed = true;
+        request();
       });
       // 影片真的出了新的一格才重新上傳貼圖（影片 24–30 格／秒，畫面 60–120 Hz，不必每格都傳）
       if (v.requestVideoFrameCallback) {
@@ -454,18 +469,23 @@
       img.src = psrc(id);
     }
 
-    function playback(k, p) { // 只播放正在看的那一幕（轉場時連同下一幕）；回傳 0 沒在播、1 在播、2 這格有新畫面
+    /* 只播放正在看的那一幕（轉場時連同下一幕）；回傳 0 沒在播、1 在播、2 這格有新畫面。
+       下一幕先「預熱」：iOS 不會預先下載沒呼叫過 play() 的影片，所以先靜音播一下讓資料進來，再停回第一格（見 video()） */
+    function playback(k, p) {
       var busy = 0;
       for (var i = 0; i < N; i++) {
         var on = visible && (i === k || (i === k + 1 && p > 0));
-        if (on) { video(i); if (i + 1 < N) video(i + 1); }
+        var warm = visible && !on && i === k + 1;
+        if (on || warm) video(i);
         var v = slots[i].video;
         if (!v) continue;
-        if (on && v.paused) {
-          var pr = v.play();
-          if (pr && pr.catch) pr.catch(function () {});
-        } else if (!on && !v.paused) v.pause();
         var s = slots[i];
+        s.want = on;
+        if ((on || (warm && !s.warmed)) && v.paused) {
+          var pr = v.play();
+          if (pr && pr.catch) pr.catch(function () { blocked = true; });
+        } else if (!on && !warm && !v.paused) v.pause();
+        else if (warm && s.warmed && !v.paused) v.pause();
         if (on && !v.paused && s.live) {
           busy = Math.max(busy, 1);
           var mark = s.rvfc ? s.vf : v.currentTime;
@@ -482,6 +502,15 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { visible = es[0].isIntersecting; request(); }).observe(root);
     }
+    // 省電模式等情況下不准自動播放：手指每放開一次（算使用者操作）就再試一次正在看的那幾支
+    var blocked = false;
+    window.addEventListener('touchend', function () {
+      if (!blocked) return;
+      blocked = false;
+      slots.forEach(function (s) {
+        if (s.video && s.want && s.video.paused) { var pr = s.video.play(); if (pr && pr.catch) pr.catch(function () { blocked = true; }); }
+      });
+    }, { passive: true });
 
     function resize() { // 手機網址列伸縮也會觸發 resize；尺寸沒變就不重配畫布
       var w = Math.round(stage.clientWidth * dprCap), h = Math.round(stage.clientHeight * dprCap);
@@ -501,14 +530,16 @@
       return dur;
     }
 
-    // 手機：畫面位置直接跟著捲動進度（轉場跟著手指推進），靠近一站就貼齊，避免停在轉場半路
-    var scrubbing = false, lastNow = 0;
-    function scrubTo(f, best, instant) {
-      var u = Math.min(f * units, STOPS[STOPS.length - 1]);
-      if (Math.abs(u - STOPS[best]) < .1) u = STOPS[best];
+    // 手機：畫面目標位置跟著捲動（站前後有停留區），畫面以穩定步調追上去：
+    // 最快每秒一幕、起步與停下都是緩的，甩得再快也看得清楚每一段轉場
+    var scrubbing = false, lastNow = 0, mover = Mover(1, 2.4);
+    function scrubTo(x, instant) {
+      var xs = hold(x), i = Math.min(Math.floor(xs), STOPS.length - 2);
+      var u = STOPS[i] + (STOPS[i + 1] - STOPS[i]) * clamp(xs - i, 0, 1);
+      if (!scrubbing) { mover.pos = uCur; mover.vel = 0; }
       scrubbing = true;
       uTo = u;
-      if (instant || reduce) uCur = u;
+      if (instant || reduce) { uCur = mover.pos = u; mover.vel = 0; }
       request();
     }
 
@@ -517,9 +548,9 @@
       queued = false;
       var now = performance.now();
       var moved = uCur !== uTo;
-      if (moved && scrubbing) { // 緩動追上捲動位置（依實際經過時間，高更新率螢幕也一樣快）
-        var kq = 1 - Math.pow(.72, clamp((now - lastNow) / 16.7, .5, 3));
-        uCur = Math.abs(uTo - uCur) < .002 ? uTo : uCur + (uTo - uCur) * kq;
+      if (moved && scrubbing) { // 依實際經過時間前進（高更新率螢幕也一樣快）
+        mover.step(uTo, clamp((now - lastNow) / 1000, .004, .05));
+        uCur = mover.pos;
       } else if (moved) {
         var q = dur ? clamp((now - t0) / dur, 0, 1) : 1;
         uCur = q >= 1 ? uTo : uFrom + (uTo - uFrom) * (.5 - .5 * Math.cos(Math.PI * q));
@@ -745,11 +776,12 @@
       return total;
     }
 
-    // 手機：影格直接跟著捲動進度走（手指推多少就走多少），房間名稱亮最近的一站；靠近一站就貼齊那一格
-    var posTo = pos, seg = -1, chasing = false, lastT = 0, room = 0;
-    function scrub(f, best, instant) {
-      var g = f * (S - 1), i = Math.min(Math.floor(g), S - 2), t = g - i;
-      posTo = Math.abs(g - best) < .1 ? stops[best] : stops[i] + (stops[i + 1] - stops[i]) * t;
+    // 手機：捲動決定要走到哪裡（房間前後有停留區），畫面以一般走路的步調走過去：
+    // 起步、停下都是緩的，途中等速最多每秒 FPS 格——跟電腦版一站一站走的速度一樣，不會因為甩得快就變快轉
+    var posTo = pos, seg = -1, chasing = false, lastT = 0, room = 0, walker = Mover(FPS, FPS * 1.6);
+    function scrub(x, instant) {
+      var xs = hold(x), i = Math.min(Math.floor(xs), S - 2), t = clamp(xs - i, 0, 1), best = Math.round(xs);
+      posTo = stops[i] + (stops[i + 1] - stops[i]) * t;
       if (best !== room) {
         room = best;
         rooms.forEach(function (r, n) { r.classList.toggle('on', n === best); });
@@ -760,15 +792,15 @@
         seg = i;
         loader.prioritize(back ? stops[i + 1] : stops[i], back ? stops[i] : stops[i + 1]);
       }
-      if (instant || reduce) { pos = posTo; paint(); return; }
-      if (!chasing) { chasing = true; lastT = performance.now(); requestAnimationFrame(chase); }
+      if (instant || reduce) { pos = walker.pos = posTo; walker.vel = 0; paint(); return; }
+      if (!chasing) { chasing = true; walker.pos = pos; lastT = performance.now(); requestAnimationFrame(chase); }
     }
     function chase(now) {
-      var k = 1 - Math.pow(.7, clamp((now - lastT) / 16.7, .5, 3));
+      var done = walker.step(posTo, clamp((now - lastT) / 1000, .004, .05));
       lastT = now;
-      pos = Math.abs(posTo - pos) < .3 ? posTo : pos + (posTo - pos) * k;
+      pos = walker.pos;
       paint();
-      if (pos !== posTo) requestAnimationFrame(chase); else chasing = false;
+      if (!done) requestAnimationFrame(chase); else chasing = false;
     }
 
     function resize() {

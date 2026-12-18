@@ -156,13 +156,6 @@ body.ps-page.wayto-has-shared-nav { padding-top: 0; }
   opacity: var(--shade, 0);
 }
 
-/* 手機：頁面照原生捲動跟著手指走，每一站有一個吸附點，放開後停在下一站（甩太大力也只走一站） */
-html.ps-follow { scroll-snap-type: y proximity; }
-.ps-snap {
-  position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none;
-  scroll-snap-align: start; scroll-snap-stop: always;
-}
-
 /* ───────── 2. 影格捲動（樣品屋 / 日照） ───────── */
 .ps-scrub { position: relative; height: 380vh; }
 .ps-day { height: 300vh; }
