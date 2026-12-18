@@ -26,5 +26,6 @@ wayto1/brand-experience.html
 wayto1/brand-experience.LOCAL-BACKUP.html
 uploads/brand-experience/
 
-
-
+# 內部文件與工具（SEO 策略、監測紀錄、說明文件、腳本），不部署上線
+*.md
+scripts/
